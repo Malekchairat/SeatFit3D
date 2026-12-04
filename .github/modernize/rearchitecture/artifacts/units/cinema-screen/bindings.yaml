@@ -1,0 +1,9 @@
+unit: cinema-screen
+bindings:
+  - type: route-declaration
+    name: "Page cinéma"
+    source_loc: "src/seatfit3d/web.py:81"
+    target: "GET / sert cinema.html; la page charge /static/cinema.css et /static/cinema.js."
+    must_appear_in_target: true
+    notes: "Client navigateur natif; la page utilise ensuite GET /api/cinema."
+runtime_config: []

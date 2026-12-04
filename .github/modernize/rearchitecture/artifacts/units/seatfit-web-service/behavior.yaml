@@ -1,0 +1,48 @@
+unit: seatfit-web-service
+side_effects:
+  - source_loc: "src/seatfit3d/web.py:77"
+    effect: "Cache en mémoire borné à 32 couples pose/forme pour les corps de simulation; cache cinéma borné à un résultat."
+    must_preserve: true
+  - source_loc: "scripts/run_app.py:29"
+    effect: "Fixe à deux le nombre de threads CPU PyTorch avant le démarrage du service."
+    must_preserve: true
+branches:
+  - source_loc: "src/seatfit3d/web.py:94"
+    condition: "Aucun modèle n'est chargé à la création de l'application."
+    behavior: "GET /api/cinema répond 409 au lieu de produire des profils."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/web.py:120"
+    condition: "Aucun modèle n'est chargé."
+    behavior: "Simulation et benchmark sont indisponibles (409); l'import de maillage reste utilisable."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/web.py:122"
+    condition: "Pose inconnue ou intensité supérieure à la limite du type de perturbation."
+    behavior: "Simulation répond 422."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/analysis.py:145"
+    condition: "Le maillage canonique est fermé."
+    behavior: "La stature est calculée; le volume exige en plus un maillage valide pour le volume."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/analysis.py:172"
+    condition: "Type de dégradation occlusion et niveau non nul."
+    behavior: "Retire les faces et sommets sous le seuil vertical; les articulations demeurent disponibles."
+    must_preserve: true
+error_paths:
+  - source_loc: "src/seatfit3d/web.py:120"
+    trigger: "Appel simulation/benchmark sans modèle."
+    outcome: "Réponse HTTP 409 avec message explicatif."
+    contract: "HTTP 409."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/web.py:122"
+    trigger: "Pose ou niveau hors plage pour une simulation."
+    outcome: "Réponse HTTP 422."
+    contract: "HTTP 422; erreurs de validation Pydantic sont également des 422."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/web.py:176"
+    trigger: "Erreur de décodage/lecture maillage, limites dépassées ou coordonnées non finies."
+    outcome: "Erreur convertie en HTTP 422 avec le détail."
+    contract: "HTTP 422 pour les exceptions ValueError, TypeError, IndexError, EOFError et RuntimeError interceptées."
+    must_preserve: true
+concurrency:
+  model: thread-pool
+  tx_boundary: null

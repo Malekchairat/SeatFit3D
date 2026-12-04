@@ -1,0 +1,4 @@
+unit: environment-check-cli
+bindings: []
+reason: "Commande Python autonome de diagnostic; aucun framework web ou mécanisme de liaison."
+runtime_config: []

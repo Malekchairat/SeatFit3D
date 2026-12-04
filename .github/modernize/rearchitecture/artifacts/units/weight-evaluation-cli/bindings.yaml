@@ -1,0 +1,4 @@
+unit: weight-evaluation-cli
+bindings: []
+reason: "Commande Python autonome de traitement CSV; aucune liaison de framework applicatif."
+runtime_config: []

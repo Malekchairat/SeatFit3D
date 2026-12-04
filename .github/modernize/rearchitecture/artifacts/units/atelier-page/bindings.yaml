@@ -1,0 +1,9 @@
+unit: atelier-page
+bindings:
+  - type: route-declaration
+    name: "Page atelier"
+    source_loc: "src/seatfit3d/web.py:85"
+    target: "GET /atelier sert index.html; la page charge /static/style.css, /plotly.js et /static/app.js."
+    must_appear_in_target: true
+    notes: "Interface HTML/CSS/JavaScript native, avec sections simulateur, robustesse et import."
+runtime_config: []

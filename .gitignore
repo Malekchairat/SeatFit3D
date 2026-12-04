@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+/data/external/*
+!/data/external/.gitkeep
+/models/smplx/*
+!/models/smplx/.gitkeep
+/outputs/*
+!/outputs/.gitkeep

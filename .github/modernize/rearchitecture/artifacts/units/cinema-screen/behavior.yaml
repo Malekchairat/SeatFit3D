@@ -1,0 +1,27 @@
+unit: cinema-screen
+branches:
+  - source_loc: "src/seatfit3d/static/cinema.js:6"
+    condition: "La marge de visibilité calculée est négative."
+    behavior: "Affiche un verdict d'obstruction et une marge négative en valeur absolue."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/cinema.js:10"
+    condition: "Aucun rehaussement entre 0 et 65 cm n'atteint une marge de 2 cm."
+    behavior: "Désactive la proposition de gradin et indique que l'objectif est hors plage."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/cinema.js:45"
+    condition: "GET /api/cinema échoue ou aucun modèle n'est chargé."
+    behavior: "Affiche le message d'erreur dans le verdict."
+    must_preserve: true
+side_effects:
+  - source_loc: "src/seatfit3d/static/cinema.js:45"
+    effect: "Charge les profils JSON et leurs images à partir de l'API locale; aucun état n'est persisté."
+    must_preserve: true
+error_paths:
+  - source_loc: "src/seatfit3d/static/cinema.js:45"
+    trigger: "Réponse API non réussie ou échec de décodage d'une image."
+    outcome: "Le chargement échoue et le texte du verdict indique l'erreur."
+    contract: "Erreur visible côté page; pas de stockage ni de relance automatique."
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary: null

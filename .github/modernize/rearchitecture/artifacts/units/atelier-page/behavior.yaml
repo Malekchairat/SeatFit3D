@@ -1,0 +1,44 @@
+unit: atelier-page
+side_effects:
+  - source_loc: "src/seatfit3d/static/app.js:151"
+    effect: "Soumet les paramètres de simulation à l'API et affiche géométrie, mesures et points saillants."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:192"
+    effect: "Soumet le benchmark et affiche courbes, disponibilité et tableau; la graine permet la reproductibilité."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:222"
+    effect: "Lit localement le maillage/articulations et envoie leur contenu base64/JSON à l'API."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:253"
+    effect: "Charge l'état du modèle et des paramètres depuis GET /api/status; soumet une simulation initiale seulement si un modèle est disponible."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:99"
+    effect: "Télécharge les résultats de chaque écran en CSV séparé par des points-virgules."
+    must_preserve: true
+branches:
+  - source_loc: "src/seatfit3d/static/app.js:260"
+    condition: "L'API indique l'absence de modèle paramétrique."
+    behavior: "Active le mode import et affiche que la simulation nécessite --model."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:232"
+    condition: "L'import ne fournit aucune mesure calculable."
+    behavior: "Le maillage est affiché et la page invite à fournir des articulations ou une pose de référence."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:13"
+    condition: "Une requête API renvoie un statut d'erreur."
+    behavior: "Le message d'erreur est présenté dans le statut du formulaire concerné."
+    must_preserve: true
+error_paths:
+  - source_loc: "src/seatfit3d/static/app.js:143"
+    trigger: "La requête de formulaire échoue."
+    outcome: "Affiche le message dans le statut et réactive le bouton de soumission."
+    contract: "Erreur visible dans la page; boutons temporairement désactivés pendant l'appel."
+    must_preserve: true
+  - source_loc: "src/seatfit3d/static/app.js:208"
+    trigger: "Le maillage dépasse 10 Mo ou ne peut pas être lu côté navigateur."
+    outcome: "Import interrompu et erreur montrée dans le statut."
+    contract: "Limite client de 10 000 000 octets; le serveur impose aussi ses propres limites."
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary: null

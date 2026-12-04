@@ -1,0 +1,24 @@
+unit: environment-check-cli
+side_effects: []
+branches:
+  - source_loc: "scripts/check_environment.py:28"
+    condition: "Une dépendance requise ne peut être importée ou sa version n'est pas lisible."
+    behavior: "La commande échoue explicitement pendant la vérification des dépendances."
+    must_preserve: true
+  - source_loc: "scripts/check_environment.py:43"
+    condition: "Les aires calculées par Trimesh ou Open3D diffèrent de 0,5."
+    behavior: "Lève RuntimeError au lieu d'annoncer un diagnostic réussi."
+    must_preserve: true
+  - source_loc: "scripts/check_environment.py:45"
+    condition: "Le fichier SMPL-X local existe ou est absent."
+    behavior: "Affiche son état; son absence n'empêche pas le diagnostic des bibliothèques."
+    must_preserve: true
+error_paths:
+  - source_loc: "scripts/check_environment.py:43"
+    trigger: "Le test de géométrie CPU ne retourne pas l'aire attendue."
+    outcome: "RuntimeError et commande en échec."
+    contract: "Erreur CLI non nulle."
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary: null

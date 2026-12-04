@@ -1,0 +1,27 @@
+unit: weight-evaluation-cli
+side_effects:
+  - source_loc: "scripts/evaluate_weight.py:57"
+    effect: "Lit le CSV fourni; imprime le rapport JSON sur stdout et écrit un fichier JSON si --output est donné."
+    must_preserve: true
+branches:
+  - source_loc: "scripts/evaluate_weight.py:22"
+    condition: "Colonnes requises manquantes, identifiants insuffisants ou valeurs non numériques/non positives."
+    behavior: "L'évaluation lève ValueError; main signale une erreur d'argument CLI."
+    must_preserve: true
+  - source_loc: "scripts/evaluate_weight.py:28"
+    condition: "Plusieurs reconstructions sont présentes pour une même personne."
+    behavior: "Moyenne les lignes par subject_id avant entraînement/évaluation."
+    must_preserve: true
+  - source_loc: "scripts/evaluate_weight.py:32"
+    condition: "Données valides avec au moins cinq personnes."
+    behavior: "Compare DummyRegressor(mean) et Ridge/StandardScaler par GroupKFold à cinq plis."
+    must_preserve: true
+error_paths:
+  - source_loc: "scripts/evaluate_weight.py:22"
+    trigger: "CSV invalide, colonnes manquantes ou entrées non conformes."
+    outcome: "Message d'erreur via parser.error et arrêt de la commande."
+    contract: "Erreur CLI non nulle; aucun rapport de métriques n'est produit."
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary: null

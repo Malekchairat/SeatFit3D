@@ -1,0 +1,4 @@
+unit: seated-demo-cli
+bindings: []
+reason: "Commande Python autonome avec argparse; aucune route, injection de dépendance ni liaison à un framework applicatif."
+runtime_config: []

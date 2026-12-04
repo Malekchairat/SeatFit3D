@@ -1,0 +1,14 @@
+modules:
+  - name: legacy-smpl-loader
+    kind: utility
+    source_loc: "src/seatfit3d/legacy_smpl.py:38"
+    used_by_units:
+      - seatfit-web-service
+      - seated-demo-cli
+    fields:
+      - name: load_smpl
+        type: "(path: Path) -> SMPL"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Adaptateur commun pour l'archive SMPL historique; l'API web y accède via analysis.load_model."

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11101a">
+  <title>SeatFit3D — Le studio des salles</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/plotly.js"></script>
+  <script defer src="/static/avatar.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body class="atelier-page">
+<div class="film-grain" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="/" class="wordmark" aria-label="SeatFit3D, accueil"><span class="brand-icon">S</span><span>seatfit<span class="brand-accent">3D</span></span></a>
+  <div class="topbar-center"><span class="live-dot"></span> STUDIO DE CONCEPTION · SESSION LOCALE</div>
+  <div class="topbar-right">
+    <nav aria-label="Outils du studio">
+      <button data-view="simulator" aria-pressed="true">Studio 3D</button>
+      <button data-view="benchmark" aria-pressed="false">Fiabilité</button>
+      <button data-view="importer" aria-pressed="false">Importer</button>
+    </nav>
+    <span id="model-status" class="model-status"><span class="status-orb"></span> Connexion…</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> CONCEVOIR, PUIS FAIRE VIVRE</p>
+      <h1>Une salle entière.<br><em>Un nouveau point de vue.</em></h1>
+      <p class="hero-description">Explore une posture comme si tu y étais. Tourne le modèle, change sa position, découvre ce qui change — sans avoir besoin de parler le langage des chiffres.</p>
+      <div class="hero-actions">
+        <button class="hero-cta" data-scroll="simulator" type="button"><span>Entrer dans le studio</span><span class="cta-arrow">↘</span></button>
+        <a class="quiet-link" href="/">Explorer la salle de cinéma <span>↗</span></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="hero-silhouette"><span class="silhouette-head"></span><span class="silhouette-body"></span><span class="silhouette-leg"></span></div>
+      <div class="hero-glow"></div>
+      <div class="hero-caption"><span class="caption-dot"></span> LE CORPS DEVIENT LE TERRAIN DE JEU</div>
+      <span class="hero-number">01 <i>/ 03</i></span>
+    </div>
+  </section>
+
+  <div class="film-strip" aria-label="Trois gestes pour explorer">
+    <div><span class="film-step">01</span><span>Choisis un mouvement</span></div>
+    <span class="film-separator">✳</span>
+    <div><span class="film-step">02</span><span>Fais tourner le modèle</span></div>
+    <span class="film-separator">✳</span>
+    <div><span class="film-step">03</span><span>Comprends ce qui change</span></div>
+    <span class="strip-note">TOUT SE JOUE EN DIRECT</span>
+  </div>
+
+  <section id="simulator" class="view-section">
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="eyebrow-line"></span> SUR LE PLATEAU</p><h2>Donne vie à la pose.</h2></div>
+      <p class="section-aside">Glisse pour faire tourner la caméra.<br>Modifie les curseurs pour bouger le corps.</p>
+    </div>
+    <div class="workspace">
+      <form id="simulation-form" class="control-deck">
+        <div class="deck-top"><span class="step-label">SCÈNE 01</span><span class="deck-icon">✳</span></div>
+        <h3>Choisis ton mouvement</h3>
+        <p class="deck-description">Chaque réglage met la scène à jour automatiquement.</p>
+        <label class="field-label" for="pose">Point de départ</label>
+        <select id="pose" class="select-field">
+          <option value="upright">Assis droit</option>
+          <option value="forward">Penché en avant</option>
+          <option value="reclined">Incliné en arrière</option>
+          <option value="asymmetric">Assis de travers</option>
+          <option value="standing">Debout</option>
+        </select>
+        <div id="pose-presets" class="pose-presets" aria-label="Poses rapides">
+          <button type="button" class="pose-chip is-selected" data-pose="upright" aria-pressed="true"><span>01</span> Droit</button>
+          <button type="button" class="pose-chip" data-pose="forward" aria-pressed="false"><span>02</span> En avant</button>
+          <button type="button" class="pose-chip" data-pose="reclined" aria-pressed="false"><span>03</span> Détendu</button>
+          <button type="button" class="pose-chip" data-pose="asymmetric" aria-pressed="false"><span>04</span> De travers</button>
+          <button type="button" class="pose-chip" data-pose="standing" aria-pressed="false"><span>05</span> Debout</button>
+        </div>
+        <div class="control-divider"></div>
+        <div class="range-heading"><span class="field-label">Ajuster la position</span><span class="range-hint">GLISSE</span></div>
+        <div id="pose-inputs" class="pose-inputs"></div>
+        <details class="advanced-settings">
+          <summary>Explorer la morphologie <span>＋</span></summary>
+          <p>Ces réglages modifient la forme du modèle, pas une personne réelle.</p>
+          <div id="shape-inputs" class="pose-inputs shape-inputs"></div>
+        </details>
+        <div class="control-divider"></div>
+        <label class="field-label" for="noise">Voir quand les données sont imparfaites</label>
+        <select id="noise" class="select-field">
+          <option value="surface">Une surface un peu floue</option>
+          <option value="joints">Des articulations approximatives</option>
+          <option value="scale">Une silhouette légèrement agrandie</option>
+          <option value="occlusion">Le bas du corps est caché</option>
+        </select>
+        <label class="range-heading level-label" for="level"><span class="field-label">Intensité de l'effet</span><output id="level-value"></output></label>
+        <input type="range" id="level" min="0" max="5" step="0.1" value="0">
+        <details class="advanced-settings">
+          <summary>Réglages de l'expérience <span>＋</span></summary>
+          <label class="field-label" for="seed">Graine reproductible</label>
+          <input id="seed" class="select-field" type="number" min="0" max="100000" value="42" required>
+          <p id="seed-hint" class="hint-copy" hidden>Ce réglage s’active avec un modèle de calcul chargé.</p>
+        </details>
+        <button type="submit" class="primary-button"><span class="button-spark">✳</span> Rejouer la scène <span>↗</span></button>
+        <p id="simulation-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="scene-column">
+        <section class="scene-card">
+          <div class="scene-toolbar">
+            <div class="scene-title"><span class="live-dot"></span><div><span class="scene-kicker">ESPACE DE SIMULATION</span><h3>Au cœur du mouvement</h3></div></div>
+            <div class="scene-tools">
+              <span class="touch-tip"><span>↔</span> Glisse · tourne · pince pour zoomer</span>
+              <button id="reset-camera" class="camera-reset" type="button">Recentrer ↺</button>
+              <label class="toggle-control"><input id="skeleton" type="checkbox" checked><span class="toggle"></span> Articulations</label>
+              <label class="toggle-control"><input id="reference" type="checkbox"><span class="toggle"></span> Avant / après</label>
+            </div>
+          </div>
+          <div class="scene-viewport">
+            <div class="scene-backdrop" aria-hidden="true"><span class="backdrop-ring ring-a"></span><span class="backdrop-ring ring-b"></span><span class="backdrop-cross">＋</span><span class="backdrop-coordinate">Y ↑<br>X →</span></div>
+            <div id="sim-plot" class="mesh" aria-label="Modèle 3D interactif : glisse pour le faire pivoter et pince pour zoomer"></div>
+            <div id="model-empty-state" class="model-empty-state" hidden>
+              <div class="empty-figure-wrap"><span class="empty-orbit"></span><svg class="empty-figure" viewBox="0 0 120 190" aria-hidden="true"><circle cx="60" cy="27" r="15"></circle><path d="M47 48 Q60 40 73 48 L81 97 Q80 107 69 105 L70 137 L87 176 M52 104 L34 140 L23 176 M48 59 L30 93 M72 59 L92 87"></path></svg><span class="empty-spark">✳</span></div>
+              <span class="empty-kicker">PERSONNAGE 3D DE DÉMONSTRATION</span>
+              <h4>Incline la tête, change la pose.</h4>
+              <p>Cette figurine interactive permet d’explorer les mouvements. Un modèle SMPL reste nécessaire pour calculer des mesures réelles.</p>
+              <button type="button" class="empty-action" data-open-view="importer">Importer un maillage <span>↗</span></button>
+            </div>
+            <div class="scene-corner scene-corner-top">SEATFIT <span>·</span> CORPS EN MOUVEMENT</div>
+            <div class="scene-corner scene-corner-bottom"><span class="scene-live"></span><span id="scene-state">SIMULATION EN DIRECT</span></div>
+            <div class="scene-legend"><span><i class="legend-dot current-dot"></i> Position observée</span><span><i class="legend-dot ref-dot"></i> Position de référence</span></div>
+          </div>
+          <div class="scene-footer"><span>La caméra est libre : explore le modèle sous tous les angles.</span><span class="keyboard-hint">SOURIS / ÉCRAN TACTILE</span></div>
+        </section>
+        <div id="insight-story" class="insight-story" aria-live="polite">
+          <span class="insight-mark">✳</span><div><span class="insight-label">CE QUE TU OBSERVES</span><p id="insight-copy">Choisis une pose pour découvrir le mouvement.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="highlights" class="highlights"></div>
+    <details class="results-drawer">
+      <summary><span><span class="drawer-icon">⌁</span> Ouvrir les mesures détaillées</span><span class="drawer-hint">POUR ALLER PLUS LOIN　＋</span></summary>
+      <section class="panel results">
+        <div class="panel-bar"><div><p class="eyebrow">LECTURE DÉTAILLÉE</p><h3>Les mesures derrière la scène</h3></div><button id="sim-export" class="export-button" disabled>Exporter les données ↗</button></div>
+        <div class="table-wrap" id="sim-results"></div>
+        <p class="foot">Les résultats dépendent du modèle et de ses données. Ils décrivent une simulation, pas une évaluation médicale ni une mesure certifiée.</p>
+      </section>
+    </details>
+  </section>
+
+  <section id="benchmark" class="view-section" hidden>
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="eyebrow-line"></span> LES COULISSES DU RÉSULTAT</p><h2>Est-ce qu'on peut lui faire confiance ?</h2></div>
+      <p class="section-aside">On abîme volontairement les données,<br>puis on observe ce qui résiste.</p>
+    </div>
+    <div class="explain-banner"><span class="explain-icon">✳</span><p><strong>Un résultat n'est pas toujours disponible.</strong> Ici, on explore comment le bruit, une mauvaise échelle ou une partie cachée peuvent changer les mesures. Les valeurs sont des essais simulés, pas une certification.</p></div>
+    <form id="bench-form" class="control-deck benchmark-controls">
+      <div class="deck-top"><span class="step-label">EXPÉRIENCE 02</span><span class="deck-icon">⌁</span></div>
+      <h3>Choisis ce qui change</h3>
+      <label class="field-label" for="bench-noise">Scénario</label>
+      <select id="bench-noise" class="select-field">
+        <option value="surface">Une surface un peu floue</option><option value="joints">Des articulations approximatives</option><option value="scale">Une silhouette légèrement agrandie</option><option value="occlusion">Le bas du corps est caché</option>
+      </select>
+      <div class="benchmark-row"><label class="field-label" for="trials">Nombre d'essais</label><input id="trials" class="select-field" type="number" min="2" max="12" value="4" required></div>
+      <details class="advanced-settings"><summary>Réglages de l'expérience <span>＋</span></summary><label class="field-label" for="bench-seed">Graine reproductible</label><input id="bench-seed" class="select-field" type="number" min="0" max="100000" value="42" required></details>
+      <button type="submit" class="primary-button"><span class="button-spark">✳</span> Lancer l'expérience <span>↗</span></button>
+      <p class="status" id="bench-status" role="status" aria-live="polite"></p>
+    </form>
+    <section class="panel results benchmark-results">
+      <div class="panel-bar"><div><p class="eyebrow">CE QUE L'EXPÉRIENCE RÉVÈLE</p><h3>Quand les données changent</h3></div><label class="metric-select">Explorer une mesure <select id="metric" class="select-field" disabled></select></label></div>
+      <div class="chart" id="bench-chart"></div>
+      <div class="panel-bar"><div><h3>Chaque essai, en clair</h3><p class="table-explainer">« Disponible » indique si le calcul a réussi. « Écart moyen » indique à quelle distance il tombe de la référence.</p></div><button id="bench-export" class="export-button" disabled>Exporter ↗</button></div>
+      <div class="table-wrap" id="bench-results"></div>
+    </section>
+  </section>
+
+  <section id="importer" class="view-section" hidden>
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="eyebrow-line"></span> TON MODÈLE, TON HISTOIRE</p><h2>Fais entrer une silhouette.</h2></div>
+      <p class="section-aside">Ajoute un modèle 3D et regarde<br>ce que SeatFit peut en apprendre.</p>
+    </div>
+    <div class="workspace import-workspace">
+      <form id="import-form" class="control-deck">
+        <div class="deck-top"><span class="step-label">IMPORT 03</span><span class="deck-icon">＋</span></div>
+        <h3>Préparer le modèle</h3>
+        <p class="deck-description">Les fichiers sont analysés localement par cette application.</p>
+        <label class="field-label" for="mesh-file">Maillage OBJ ou PLY</label>
+        <input type="file" id="mesh-file" accept=".obj,.ply" required>
+        <label class="field-label" for="mesh-unit">Unité utilisée dans le fichier</label>
+        <select id="mesh-unit" class="select-field"><option value="m">Mètres</option><option value="cm">Centimètres</option><option value="mm">Millimètres</option></select>
+        <details class="advanced-settings">
+          <summary>Ajouter le squelette pour plus de détails <span>＋</span></summary>
+          <label class="field-label" for="joint-file">Repères du corps (fichier JSON)</label>
+          <input type="file" id="joint-file" accept=".json" aria-describedby="joint-hint">
+          <p class="hint-copy" id="joint-hint">Le fichier contient 22 à 24 points [x, y, z], dans le même espace et la même unité que la silhouette.</p>
+        </details>
+        <label class="toggle-control canonical-toggle"><input type="checkbox" id="canonical"><span class="toggle"></span> Le modèle est debout, pose de référence</label>
+        <button type="submit" class="primary-button"><span class="button-spark">✳</span> Explorer ce modèle <span>↗</span></button>
+        <p id="import-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="scene-column">
+        <section class="scene-card">
+          <div class="scene-toolbar"><div class="scene-title"><span class="live-dot"></span><div><span class="scene-kicker">OBJET IMPORTÉ</span><h3>Prêt à explorer</h3></div></div><span class="touch-tip">GLISSE POUR TOURNER</span></div>
+          <div id="import-plot" class="mesh import-mesh" aria-label="Maillage importé interactif"></div>
+        </section>
+        <section class="panel results import-results">
+          <div class="panel-bar"><div><p class="eyebrow">CE QUI EST VISIBLE</p><h3>Mesures disponibles</h3></div><button id="import-export" class="export-button" disabled>Exporter ↗</button></div>
+          <div class="table-wrap" id="import-results"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><span>SEATFIT3D <i>·</i> UN LABORATOIRE DE SIMULATION VISUELLE</span><a href="/">RETOUR À LA SALLE DE CINÉMA ↗</a></footer>
+</body>
+</html>

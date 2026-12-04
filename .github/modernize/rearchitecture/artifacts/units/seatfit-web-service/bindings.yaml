@@ -1,0 +1,40 @@
+unit: seatfit-web-service
+bindings:
+  - type: route-declaration
+    name: "FastAPI routes"
+    source_loc: "src/seatfit3d/web.py:81"
+    target: "GET /, GET /atelier, GET /api/cinema, GET /plotly.js, GET /api/status, POST /api/simulate, POST /api/benchmark, POST /api/import"
+    must_appear_in_target: true
+    notes: "Routes déclarées par décorateurs dans create_app."
+  - type: route-declaration
+    name: "StaticFiles mount"
+    source_loc: "src/seatfit3d/web.py:74"
+    target: "/static"
+    must_appear_in_target: true
+    notes: "Fournit les assets HTML/CSS/JS depuis le dossier static."
+runtime_config:
+  - key: "--model"
+    source_loc: "scripts/run_app.py:21"
+    source: code
+    default_value: "models/smplx/SMPLX_NEUTRAL.npz s'il existe, sinon aucun modèle."
+    must_appear_in_target: true
+    notes: "Accepte un modèle SMPL .pkl ou SMPL-X .npz existant."
+  - key: "--port"
+    source_loc: "scripts/run_app.py:22"
+    source: code
+    default_value: "8000"
+    must_appear_in_target: true
+    notes: "Port local du serveur."
+  - key: "host"
+    source_loc: "scripts/run_app.py:35"
+    source: code
+    default_value: "127.0.0.1"
+    must_appear_in_target: true
+    notes: "Écoute loopback, pas une interface réseau publique."
+  - key: "--no-browser"
+    source_loc: "scripts/run_app.py:23"
+    source: code
+    default_value: "false"
+    must_appear_in_target: true
+    notes: "Désactive l'ouverture du navigateur."
+reason: "Le service compose une application FastAPI et son routage; ses options de lancement et routes sont le câblage actif."

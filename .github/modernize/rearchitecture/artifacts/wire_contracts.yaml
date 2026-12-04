@@ -1,0 +1,129 @@
+contracts:
+  - name: "État du service et paramètres de simulation"
+    unit: seatfit-web-service
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:112"
+    contract:
+      method: "GET"
+      path: "/api/status"
+      request: "Aucun"
+      response: "{model: SMPL|SMPL-X|null, poses, limits, levels}"
+      error: "Aucun chemin d'erreur applicatif explicite."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "GET /api/status"
+      notes: "Forme actuellement consommée par le client; aucun framework cible n'a été demandé."
+    semantic_divergence: []
+  - name: "Profils de spectateurs"
+    unit: seatfit-web-service
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:89"
+    contract:
+      method: "GET"
+      path: "/api/cinema"
+      request: "Aucun"
+      response: "Objet de profils upright/forward/reclined/other avec oeil, contour de tête, bounds et image PNG base64."
+      error: "409 si aucun modèle SMPL/SMPL-X n'est chargé."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "GET /api/cinema"
+      notes: "Réponse JSON actuelle consommée par la page /."
+    semantic_divergence: []
+  - name: "Simulation de pose"
+    unit: seatfit-web-service
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:117"
+    contract:
+      method: "POST"
+      path: "/api/simulate"
+      request: "Simulation: pose/custom/shape/kind/level/seed; valeurs et bornes documentées dans le modèle Pydantic."
+      response: "{geometry, reference, measures}; écart signé et valeur null si indisponible."
+      error: "409 sans modèle; 422 pour validation ou pose/niveau hors plage."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "POST /api/simulate"
+      notes: "Conserver la structure JSON et les contrats de statut actuellement observés."
+    semantic_divergence: []
+  - name: "Banc de robustesse"
+    unit: seatfit-web-service
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:130"
+    contract:
+      method: "POST"
+      path: "/api/benchmark"
+      request: "Benchmark: kind, trials (2–12), seed."
+      response: "{rows}; chaque ligne contient niveau, identifiant/unité de mesure, mae, bias, available, references, trials."
+      error: "409 sans modèle; 422 si le corps ne satisfait pas le modèle Pydantic."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "POST /api/benchmark"
+      notes: "Les valeurs null de MAE/biais et les compteurs de disponibilité font partie de la réponse actuelle."
+    semantic_divergence: []
+  - name: "Import de maillage"
+    unit: seatfit-web-service
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:163"
+    contract:
+      method: "POST"
+      path: "/api/import"
+      request: "UploadedMesh: type obj/ply, base64, unité m/cm/mm, articulations facultatives (22–24 triplets), canonical."
+      response: "{geometry, measures}; les mesures non calculables valent null."
+      error: "422 pour base64/maillage invalide, coordonnées non finies ou limites de taille dépassées; validation Pydantic 422."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "POST /api/import"
+      notes: "Conserver les unités explicites, la forme des articulations et le comportement de disponibilité."
+    semantic_divergence: []
+  - name: "JavaScript Plotly embarqué"
+    unit: seatfit-web-service
+    type: file
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:107"
+    contract:
+      method: "GET"
+      path: "/plotly.js"
+      request: "Aucun"
+      response: "JavaScript de Plotly servi avec Content-Type application/javascript et Cache-Control public, max-age=86400."
+      error: "Aucun chemin d'erreur applicatif explicite."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "GET /plotly.js"
+      notes: "Le client HTML charge Plotly depuis cette route locale."
+    semantic_divergence: []
+  - name: "Page de coupe cinéma"
+    unit: cinema-screen
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:81"
+    contract:
+      method: "GET"
+      path: "/"
+      request: "Aucun"
+      response: "Document HTML statique cinema.html."
+      error: "Dépend du montage des fichiers statiques de l'application."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "GET /"
+      notes: "Page locale actuelle."
+    semantic_divergence: []
+  - name: "Page atelier"
+    unit: atelier-page
+    type: rest
+    stability: must_preserve
+    source_loc: "src/seatfit3d/web.py:85"
+    contract:
+      method: "GET"
+      path: "/atelier"
+      request: "Aucun"
+      response: "Document HTML statique index.html."
+      error: "Dépend du montage des fichiers statiques de l'application."
+      auth: "Aucune authentification."
+    target_contract:
+      method: "GET /atelier"
+      notes: "Page locale actuelle."
+    semantic_divergence: []

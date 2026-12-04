@@ -1,0 +1,22 @@
+unit: seated-demo-cli
+side_effects:
+  - source_loc: "scripts/demo_seated.py:64"
+    effect: "Écrit les maillages PLY debout/assis, les articulations NPY et le rapport measurements.json dans le répertoire de sortie."
+    must_preserve: true
+  - source_loc: "scripts/demo_seated.py:77"
+    effect: "Option --show ouvre une fenêtre Open3D avec le maillage et le squelette."
+    must_preserve: true
+branches:
+  - source_loc: "scripts/demo_seated.py:72"
+    condition: "Les sommets ou articulations contiennent une valeur non finie."
+    behavior: "Interrompt la démo avec ValueError avant d'écrire le résultat de la pose."
+    must_preserve: true
+error_paths:
+  - source_loc: "scripts/demo_seated.py:52"
+    trigger: "Chemin modèle requis absent/invalide ou archive SMPL non chargeable."
+    outcome: "Argparse ou le chargeur fait échouer la commande; aucune forme de réussite de remplacement."
+    contract: "Erreur CLI non nulle."
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary: null

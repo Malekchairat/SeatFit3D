@@ -1,0 +1,10 @@
+unit: atelier-page
+commit: false
+candidate_splits:
+  - id: "src/seatfit3d/static/index.html:22-108"
+    drivers:
+      - concern_split
+    rationale: "Le simulateur, le banc de robustesse et l'import sont trois parcours utilisateur distincts regroupés dans une seule page à sections."
+    source_slice:
+      file: src/seatfit3d/static/index.html
+      lines: [22, 108]

@@ -1,0 +1,85 @@
+units:
+  - name: seatfit-web-service
+    trigger: api
+    trigger_detail: "Service local lancé par scripts/run_app.py; GET /api/status, GET /api/cinema, POST /api/simulate, POST /api/benchmark, POST /api/import."
+    source_anchors:
+      - path: scripts/run_app.py
+        line: 19
+      - path: src/seatfit3d/web.py
+        line: 72
+      - path: src/seatfit3d/analysis.py
+        line: 56
+      - path: src/seatfit3d/cinema.py
+        line: 11
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: legacy-smpl-loader
+        used_fields:
+          - load_smpl
+  - name: cinema-screen
+    trigger: page
+    trigger_detail: "GET /; simulation géométrique de visibilité depuis le rang arrière."
+    source_anchors:
+      - path: src/seatfit3d/static/cinema.html
+        line: 1
+      - path: src/seatfit3d/static/cinema.js
+        line: 1
+      - path: src/seatfit3d/static/cinema.css
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: seatfit-web-service
+        via: "GET /api/cinema fournit les profils de spectateurs."
+    shared_refs: []
+  - name: atelier-page
+    trigger: page
+    trigger_detail: "GET /atelier; interface simulateur, robustesse et import de maillage."
+    source_anchors:
+      - path: src/seatfit3d/static/index.html
+        line: 1
+      - path: src/seatfit3d/static/app.js
+        line: 1
+      - path: src/seatfit3d/static/style.css
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: seatfit-web-service
+        via: "GET /api/status et POST /api/simulate, /api/benchmark, /api/import."
+    shared_refs: []
+  - name: seated-demo-cli
+    trigger: cli
+    trigger_detail: "python scripts/demo_seated.py --model PATH [--output DIR] [--show]"
+    source_anchors:
+      - path: scripts/demo_seated.py
+        line: 50
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: legacy-smpl-loader
+        used_fields:
+          - load_smpl
+  - name: weight-evaluation-cli
+    trigger: cli
+    trigger_detail: "python scripts/evaluate_weight.py CSV [--output JSON]"
+    source_anchors:
+      - path: scripts/evaluate_weight.py
+        line: 18
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []
+  - name: environment-check-cli
+    trigger: cli
+    trigger_detail: "python scripts/check_environment.py"
+    source_anchors:
+      - path: scripts/check_environment.py
+        line: 23
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []

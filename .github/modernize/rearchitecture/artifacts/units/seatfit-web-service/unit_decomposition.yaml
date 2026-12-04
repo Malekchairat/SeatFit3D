@@ -1,0 +1,10 @@
+unit: seatfit-web-service
+commit: false
+candidate_splits:
+  - id: "src/seatfit3d/web.py:117-187"
+    drivers:
+      - concern_split
+    rationale: "Les routes de simulation/benchmark et d'import ont des entrées, calculs et chemins d'erreur distincts dans une seule fabrique FastAPI."
+    source_slice:
+      file: src/seatfit3d/web.py
+      lines: [117, 187]
