@@ -1,80 +1,57 @@
+
 # SeatFit3D
 
-## Studio cinéma
+Dans une salle de cinéma, deux spectateurs regardent le même écran. Celui du premier rang se redresse. La personne derrière lui voit-elle encore le bas de l’image ? SeatFit3D permet de rejouer cette scène avec des corps numériques et de comparer plusieurs hauteurs de gradin avant de choisir une configuration à tester en salle.
 
-Sur le PC du projet, double-cliquer sur `Ouvrir-Cinema.cmd`. Le lanceur sélectionne un port libre et ouvre le navigateur. La commande PowerShell équivalente est `.\.venv\Scripts\python.exe scripts/run_app.py`.
+Le projet relie deux tâches de géométrie 3D. La première consiste à mesurer un corps assis à partir de sa surface et de ses articulations. La seconde utilise deux de ses repères, la position des yeux et le contour de la tête, pour étudier la visibilité entre deux rangées.
 
-La salle (/) permet de régler deux rangées. L’étude (/atelier) reprend les réglages et compare seize associations de profils synthétiques. Une erreur verticale bornée est appliquée aux yeux du spectateur arrière et au contour de tête du spectateur avant. La marge minimale et maximale déterminent si le verdict peut changer. Le CSV contient les paramètres et les deux bornes. Les seize associations forment un jeu de scénarios et ne représentent pas une distribution du public réel. L’espace spectateurs (/spectateurs) contient les outils de posture, de robustesse et d’import.
+## Les trois espaces du projet
 
-SeatFit3D étudie la posture assise et les mensurations sur des maillages humains paramétriques. Le simulateur compare les mesures sur une référence complète et sur des reconstructions dégradées ou partielles.
+| Espace | Question étudiée | Ce que montre l’interface |
+|---|---|---|
+| Salle de cinéma | Que voit la personne assise derrière ? | La salle en 3D situe les fauteuils et l’écran. La vue depuis le fauteuil montre l’obstacle. La coupe de profil indique où passe la ligne du regard. |
+| Étude de visibilité | Un aménagement convient-il à plusieurs postures ? | Quatre profils à l’avant sont croisés avec quatre profils à l’arrière. Pour chaque paire, le verdict peut être visible, masqué ou incertain selon l’erreur admise sur la position des yeux et de la tête. |
+| Atelier des spectateurs | Quelles mesures peut-on tirer d’un corps 3D ? | L’atelier compare les postures, analyse des maillages importés et montre comment les mesures évoluent lorsqu’une reconstruction est bruitée ou partielle. |
 
-## Application web locale
+## Du maillage au spectateur assis
 
-SeatFit3D utilise FastAPI pour les calculs Python et Plotly pour le maillage interactif et les courbes. Le JavaScript de Plotly est fourni par le paquet Python local. Le lanceur affiche l’adresse locale et ouvre le navigateur. Un port précis peut être choisi avec `--port`.
+1. **Construire le corps.** Le modèle SMPL représente la surface du corps par des triangles reliés à un squelette articulé. Le programme génère une référence debout et une pose assise en conservant la même morphologie. La démonstration utilise le modèle SMPL neutre d’origine. Le chargeur prend également en charge le format SMPL-X.
 
-```powershell
-$model = "$env:USERPROFILE\Downloads\SMPL_python_v.1.1.0\SMPL_python_v.1.1.0\smpl\models\basicmodel_neutral_lbs_10_207_0_v1.1.0.pkl"
-.\.venv\Scripts\python.exe scripts/run_app.py --model $model
+2. **Appliquer la posture.** Les deux hanches et les deux genoux se règlent séparément. Le tronc peut pencher vers l’avant ou sur le côté, et le cou permet d’incliner la tête. Les sommets du maillage suivent le mouvement du squelette. Le programme mesure les angles sur les articulations obtenues après cette déformation.
+
+3. **Extraire les mesures.** Les repères articulaires donnent la flexion des genoux, les longueurs des segments et les écarts entre gauche et droite. Sur la référence debout, une coupe horizontale fermée autour du tronc permet de mesurer le tour de taille ou de hanches. L’atelier accepte aussi des fichiers OBJ et PLY avec leur unité. Pour un import, les angles exigent des articulations associées au maillage.
+
+4. **Placer le corps dans la salle.** Le programme estime le niveau de l’assise près des hanches et exprime les repères par rapport au fauteuil. Il projette ensuite le corps de profil, situe l’œil à partir des deux repères oculaires et extrait le contour supérieur de la tête. Ces données permettent de tester si la tête du premier spectateur coupe la ligne reliant l’œil du second au bas de l’écran.
+
+## Architecture
+
+Le service Python prépare les corps et leurs mesures. Le navigateur gère la disposition des rangées et les vues de la salle. Cette répartition se voit dans deux interactions simples. **Incliner la tête** demande la géométrie correspondant à la nouvelle pose. **Rehausser le gradin** réutilise le même corps et recalcule directement sa ligne de regard.
+
+```mermaid
+flowchart TD
+    A[Forme et posture SMPL] --> B[Production du corps articulé]
+    B --> C[Repères du spectateur assis]
+    B --> D[Mesures du corps]
+    E[Import OBJ ou PLY] --> D
+    C --> F[Salle 3D et coupe de visibilité]
+    G[Dimensions de la salle] --> F
+    D --> H[Atelier de posture et de robustesse]
 ```
 
-- **Simulateur** — cinq poses de départ avec réglage des hanches, genoux, tronc et trois composantes de forme. Les contrôles de surface, d’articulations, d’échelle et d’occultation modifient la pose observée. Le tableau indique les mesures et les écarts signés. Active la superposition pour visualiser la référence.
-- **Robustesse** — applique un type de perturbation à quatre niveaux sur plusieurs formes et poses. L’erreur absolue moyenne et le biais sont calculés sur les cas mesurables des deux côtés. La disponibilité affiche le nombre de mesures observées calculables sur le nombre de mesures de référence calculables. Les paramètres et la graine permettent de reproduire l’expérience.
-- **Import** — accepte un maillage PLY ou OBJ avec axe Y vertical et axe Z vers l’avant. Déclare les unités et ajoute éventuellement les articulations SMPL sous forme d’un tableau JSON de 22 à 24 triplets. Les angles requièrent les articulations. Pour calculer la stature, indique une pose debout et fournis un maillage fermé. Les circonférences utilisent les coupes fermées au niveau des repères du modèle.
-- **Exports** — les trois écrans exportent leurs résultats en CSV. La démo en ligne de commande exporte également les maillages et articulations.
+### Outils et organisation du code
 
-Le simulateur génère des poses avec SMPL. Le bruit et l’occultation s’appliquent à la géométrie ou aux articulations. L’occultation retire les faces recoupant une zone basse et garde les articulations pour isoler l’effet de la surface manquante. Les circonférences utilisent des repères du modèle et demandent une validation sur des mesures physiques pour conclure sur la précision réelle.
+| Emplacement | Outils | Responsabilité |
+|---|---|---|
+| `src/seatfit3d/legacy_smpl.py` et `analysis.py` | Python, PyTorch, smplx, NumPy, Trimesh | Charger le modèle, produire les poses, manipuler les surfaces, extraire les mesures et simuler les défauts de reconstruction. |
+| `src/seatfit3d/cinema.py` | NumPy, SciPy, Pillow | Repérer l’assise et les yeux, construire le contour de tête en vue de profil et dessiner la silhouette. |
+| `src/seatfit3d/web.py` | FastAPI | Recevoir les réglages ou les maillages importés et transmettre au navigateur la géométrie et les résultats. |
+| `src/seatfit3d/static/` | HTML, CSS, JavaScript, Plotly, Canvas | Afficher et manipuler la scène. `room3d.js` construit la vue 3D, `seatview.js` dessine la vue depuis le fauteuil et `sightlines.js` évalue la visibilité. |
+| `scripts/demo_seated.py` | Open3D | Inspecter le maillage assis dans un visualiseur de bureau et exporter les données de démonstration. |
+| `scripts/evaluate_weight.py` | pandas, scikit-learn | Évaluer séparément une estimation du poids lorsque des mensurations et des poids réels sont disponibles. Les observations d’une même personne restent groupées lors de l’évaluation. |
+| `tests/test_analysis.py` | pytest | Vérifier notamment les conventions d’angles, les unités à l’import et le comportement du service avec ou sans modèle. |
 
-L’option `--model` accepte le fichier SMPL d’origine et prévoit le chargement d’un fichier SMPL-X `.npz`. Sans fichier modèle, l’application démarre en mode import.
+## Ce que signifie un résultat « incertain »
 
-### Évaluation optionnelle du poids
+Dans un essai avec deux spectateurs assis droits, des rangs espacés de 95 cm et le bas de l’écran à 95 cm du sol, un gradin arrière de 26 cm laisse **2,4 cm de dégagement** au-dessus de la tête avant. Si la hauteur de l’œil et celle du contour de tête peuvent chacune varier de 2 cm, certaines positions possibles masquent l’écran. L’étude classe alors cette configuration comme **incertaine**.
 
-Utilise un CSV contenant `subject_id,weight_kg,stature_cm,waist_cm,hips_cm,volume_l` avec des poids mesurés. Les répétitions sont agrégées par personne. Le script compare une régression Ridge à une estimation par la moyenne sur cinq plis, en gardant chaque personne dans un seul pli.
-
-```powershell
-.\.venv\Scripts\python.exe scripts/evaluate_weight.py data/external/mesures.csv --output outputs/weight_evaluation.json
-```
-
-## Démarrage sous Windows
-
-Ouvrir ce dossier dans VS Code. La configuration du projet indique `.venv\Scripts\python.exe`. Si VS Code conserve un autre interpréteur, sélectionner celui-ci avec **Python: Select Interpreter**.
-
-Depuis la racine du projet, lancer le diagnostic.
-
-```powershell
-.\.venv\Scripts\python.exe scripts/check_environment.py
-```
-
-L'environnement local utilise Python 3.13 et réutilise les bibliothèques validées du Python de la machine. Pour le recréer sur cette même machine, exécuter `py -3.13 -m venv --system-site-packages .venv`.
-
-Sur une autre machine Windows 64 bits, créer un environnement autonome si les dépendances ne sont pas déjà présentes.
-
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "torch==2.9.0" --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe scripts/check_environment.py
-```
-
-## Structure
-
-| Dossier | Rôle |
-| --- | --- |
-| `src/seatfit3d/` | Modules Python du pipeline |
-| `scripts/` | Diagnostic, démonstration et lancement des expériences |
-| `tests/` | Tests des angles, des mesures et des statuts de qualité |
-| `data/external/` | Données externes facultatives |
-| `models/smplx/` | Fichier du modèle SMPL-X |
-| `outputs/` | Maillages exportés, tableaux et graphiques |
-
-## Première démo avec le modèle SMPL d'origine
-
-Le modèle SMPL neutre v1.1.0 suffit pour cette démo. Fournir le chemin du fichier d'origine, issu d'une source de confiance. Le chargeur prend en charge les tableaux du modèle historique avec NumPy et SciPy.
-
-```powershell
-.\.venv\Scripts\python.exe scripts/demo_seated.py --model "$env:USERPROFILE\Downloads\SMPL_python_v.1.1.0\SMPL_python_v.1.1.0\smpl\models\basicmodel_neutral_lbs_10_207_0_v1.1.0.pkl"
-```
-
-Les maillages PLY, les articulations en NPY et les mesures en JSON sont écrits dans `outputs/demo_seated/`. Ajouter `--show` pour ouvrir le visualiseur Open3D. La démo conserve les mêmes paramètres de forme et mesure la flexion des genoux à partir des articulations 3D après déformation.
-
-Le diagnostic affiche séparément la présence du modèle SMPL-X. Ce modèle sera utile pour tester l'autre famille de maillages. Le fichier attendu est `models/smplx/SMPLX_NEUTRAL.npz`, disponible sur le [site officiel de SMPL-X](https://smpl-x.is.tue.mpg.de/) selon ses conditions d'utilisation.
+L’atelier applique le même principe de comparaison aux mesures corporelles. Il prend le corps complet comme référence, puis déplace les sommets ou les articulations, modifie l’échelle ou retire une partie de la surface. Il rapporte l’écart moyen, le sens du biais et les mesures encore disponibles. Ces essais décrivent la sensibilité du prototype sur des scénarios simulés. Une validation en salle demanderait de confronter ses verdicts à la vue effective de spectateurs.
